@@ -1,0 +1,32 @@
+{
+  "name": "express-library-tutorial",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+   "scripts": {
+    "start": "node server.js",
+    "devstart": "node --watch server.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ptitsynamv/express-library-tutorial.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "bugs": {
+    "url": "https://github.com/ptitsynamv/express-library-tutorial/issues"
+  },
+  "homepage": "https://github.com/ptitsynamv/express-library-tutorial#readme",
+  "dependencies": {
+    "debug": "^4.4.3",
+    "express": "^5.3.0",
+    "http-errors": "^2.0.1",
+    "morgan": "^1.12.1",
+    "pug": "^3.0.4"
+  }
+}
