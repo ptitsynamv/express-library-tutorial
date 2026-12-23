@@ -3,9 +3,9 @@
   "version": "1.0.0",
   "description": "",
   "main": "index.js",
-   "scripts": {
-    "start": "node server.js",
-    "devstart": "node --watch server.js"
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.js",
+    "devstart": "node --env-file-if-exists=.env --watch server.js"
   },
   "repository": {
     "type": "git",
@@ -26,6 +26,7 @@
     "debug": "^4.4.3",
     "express": "^5.3.0",
     "http-errors": "^2.0.1",
+    "mongoose": "^9.13.6",
     "morgan": "^1.12.1",
     "pug": "^3.0.4"
   }
