@@ -1,0 +1,17 @@
+extends layout
+
+block content
+
+  h1 #{title}: #{bookinstance._id}
+
+  p #[strong Title: ]
+    a(href=bookinstance.book.url) #{bookinstance.book.title}
+  p #[strong Imprint:] #{bookinstance.imprint}
+  p #[strong Status:] #{bookinstance.status}
+  if bookinstance.status!='Available'
+    p #[strong Due back:] #{bookinstance.due_back_formatted}
+
+  p Do you really want to delete this Book Copy?
+
+  form(method='POST')
+    button.btn.btn-primary(type='submit') Delete

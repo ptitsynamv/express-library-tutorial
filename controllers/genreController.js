@@ -1,5 +1,6 @@
 import Genre from "../models/genre.js";
 import Book from "../models/book.js";
+import { body, validationResult } from "express-validator";
 
 export const genreList = async (req, res, next) => {
   const allGenres = await Genre.find().sort({ name: 1 }).exec();
@@ -27,26 +28,133 @@ export const genreDetail = async (req, res, next) => {
   });
 };
 
-export const genreCreateGet = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Genre create GET");
+export const genreCreateGet = (req, res, next) => {
+  res.render("genre_form", { title: "Create Genre" });
 };
 
-export const genreCreatePost = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Genre create POST");
-};
+export const genreCreatePost = [
+  body("name", "Genre name must contain at least 3 characters")
+    .trim()
+    .isLength({ min: 3 })
+    .escape(),
+
+  async (req, res, next) => {
+    const errors = validationResult(req);
+
+    const genre = new Genre({ name: req.body.name });
+
+    if (!errors.isEmpty()) {
+      res.render("genre_form", {
+        title: "Create Genre",
+        genre,
+        errors: errors.array(),
+      });
+      return;
+    }
+
+    const genreExists = await Genre.findOne({ name: req.body.name })
+      .collation({ locale: "en", strength: 2 })
+      .exec();
+    if (genreExists) {
+      res.redirect(genreExists.url);
+      return;
+    }
+
+    await genre.save();
+    res.redirect(genre.url);
+  },
+];
 
 export const genreDeleteGet = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Genre delete GET");
+  const [genre, booksInGenre] = await Promise.all([
+    Genre.findById(req.params.id).exec(),
+    Book.find({ genre: req.params.id }, "title summary").exec(),
+  ]);
+
+  if (genre === null) {
+    res.redirect("/catalog/genres");
+    return;
+  }
+
+  res.render("genre_delete", {
+    title: "Delete Genre",
+    genre,
+    genre_books: booksInGenre,
+  });
 };
 
 export const genreDeletePost = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Genre delete POST");
+  const [genre, booksInGenre] = await Promise.all([
+    Genre.findById(req.params.id).exec(),
+    Book.find({ genre: req.params.id }, "title summary").exec(),
+  ]);
+
+  if (genre === null) {
+    res.redirect("/catalog/genres");
+    return;
+  }
+
+  if (booksInGenre.length > 0) {
+    res.render("genre_delete", {
+      title: "Delete Genre",
+      genre,
+      genre_books: booksInGenre,
+    });
+    return;
+  }
+
+  await Genre.findByIdAndDelete(req.params.id);
+  res.redirect("/catalog/genres");
 };
 
 export const genreUpdateGet = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Genre update GET");
+  const genre = await Genre.findById(req.params.id).exec();
+
+  if (genre === null) {
+    const err = new Error("Genre not found");
+    err.status = 404;
+    return next(err);
+  }
+
+  res.render("genre_form", { title: "Update Genre", genre });
 };
 
-export const genreUpdatePost = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Genre update POST");
-};
+export const genreUpdatePost = [
+  body("name", "Genre name must contain at least 3 characters")
+    .trim()
+    .isLength({ min: 3 })
+    .escape(),
+
+  async (req, res, next) => {
+    const errors = validationResult(req);
+
+    const genre = new Genre({ name: req.body.name, _id: req.params.id });
+
+    if (!errors.isEmpty()) {
+      res.render("genre_form", {
+        title: "Update Genre",
+        genre,
+        errors: errors.array(),
+      });
+      return;
+    }
+
+    const genreExists = await Genre.findOne({
+      name: req.body.name,
+      _id: { $ne: req.params.id },
+    })
+      .collation({ locale: "en", strength: 2 })
+      .exec();
+    if (genreExists) {
+      res.render("genre_form", {
+        title: "Update Genre",
+        genre,
+        errors: [{ msg: "A genre with this name already exists." }],
+      });
+      return;
+    }
+
+    await Genre.findByIdAndUpdate(req.params.id, genre, {});
+    res.redirect(genre.url);
+  },
+];

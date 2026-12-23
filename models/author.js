@@ -37,6 +37,14 @@ AuthorSchema.virtual("date_of_death_formatted").get(function () {
   return this.date_of_death ? dateFormatter.format(this.date_of_death) : "";
 });
 
+AuthorSchema.virtual("date_of_birth_yyyy_mm_dd").get(function () {
+  return this.date_of_birth ? this.date_of_birth.toISOString().slice(0, 10) : "";
+});
+
+AuthorSchema.virtual("date_of_death_yyyy_mm_dd").get(function () {
+  return this.date_of_death ? this.date_of_death.toISOString().slice(0, 10) : "";
+});
+
 AuthorSchema.virtual("lifespan").get(function () {
   if (!this.date_of_birth && !this.date_of_death) {
     return "";

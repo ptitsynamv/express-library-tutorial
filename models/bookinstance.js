@@ -29,4 +29,8 @@ BookInstanceSchema.virtual("due_back_formatted").get(function () {
   return dateFormatter.format(this.due_back);
 });
 
+BookInstanceSchema.virtual("due_back_yyyy_mm_dd").get(function () {
+  return this.due_back ? this.due_back.toISOString().slice(0, 10) : "";
+});
+
 export default mongoose.model("BookInstance", BookInstanceSchema);

@@ -9,6 +9,7 @@ LocalLibrary is a library catalog web app built with Node.js, Express, MongoDB (
 - [MongoDB Atlas](https://www.mongodb.com/atlas) + [Mongoose](https://mongoosejs.com/) 9
 - [Pug](https://pugjs.org/) templates
 - [Bootstrap](https://getbootstrap.com/) 5 (from a CDN) for styling
+- [express-validator](https://express-validator.github.io/) for form validation and sanitization
 - [morgan](https://github.com/expressjs/morgan) for request logging
 - [debug](https://github.com/debug-js/debug) for debug output
 
@@ -78,22 +79,39 @@ The scripts read these variables from a `.env` file, if it exists. Never commit 
 
 The same routes exist for each model: `book`, `author`, `genre` and `bookinstance`.
 
-| Method     | URL                              | Description          | Status          |
-| ---------- | -------------------------------- | -------------------- | --------------- |
-| GET        | `/catalog/<model>s`              | List of all items    | ✅ Done          |
-| GET        | `/catalog/<model>/:id`           | Item detail page     | ✅ Done          |
-| GET / POST | `/catalog/<model>/create`        | Create form / submit | Not implemented |
-| GET / POST | `/catalog/<model>/:id/update`    | Update form / submit | Not implemented |
-| GET / POST | `/catalog/<model>/:id/delete`    | Delete form / submit | Not implemented |
+| Method     | URL                              | Description          |
+| ---------- | -------------------------------- | -------------------- |
+| GET        | `/catalog/<model>s`              | List of all items    |
+| GET        | `/catalog/<model>/:id`           | Item detail page     |
+| GET / POST | `/catalog/<model>/create`        | Create form / submit |
+| GET / POST | `/catalog/<model>/:id/update`    | Update form / submit |
+| GET / POST | `/catalog/<model>/:id/delete`    | Delete form / submit |
 
-The detail pages show related data:
+The detail pages show related data and have links to update and delete the record:
 
 - **Book:** author, genres, summary, ISBN and all copies with their status.
 - **Author:** dates of birth and death, and all books by the author.
 - **Genre:** all books in the genre.
 - **Book copy:** book, imprint, status and the due-back date.
 
-A detail page for an id that doesn't exist returns a 404 error.
+A detail or update page for an id that doesn't exist returns a 404 error.
+
+### Forms
+
+- Create and update use the same form for each model (for example, `author_form.pug`). The update form is filled with the saved values.
+- All form input is validated and sanitized with express-validator. If the input is invalid, the form is shown again with the entered values and the error messages.
+- Creating or renaming a genre checks that no other genre has the same name (upper or lower case doesn't matter).
+
+### Deleting records
+
+A record can't be deleted while other records refer to it. In this case, the delete page lists those records and asks you to delete them first.
+
+| To delete    | First delete      |
+| ------------ | ----------------- |
+| Author       | All their books   |
+| Genre        | All its books     |
+| Book         | All its copies    |
+| Book copy    | — (nothing)       |
 
 For example: `/catalog/books`, `/catalog/book/:id`, `/catalog/genre/create`.
 
@@ -116,7 +134,11 @@ Virtual properties are computed from the stored fields and are not saved in the 
 | `Author`       | `name`                                                 | `Asimov, Isaac`             |
 | `Author`       | `date_of_birth_formatted`, `date_of_death_formatted`   | `Jan 2, 1920` (or `""`)     |
 | `Author`       | `lifespan`                                             | `Jan 2, 1920 - Apr 6, 1992` |
+| `Author`       | `date_of_birth_yyyy_mm_dd`, `date_of_death_yyyy_mm_dd` | `1920-01-02` (or `""`)      |
 | `BookInstance` | `due_back_formatted`                                   | `Jan 15, 2027`              |
+| `BookInstance` | `due_back_yyyy_mm_dd`                                  | `2027-01-15`                |
+
+The `_yyyy_mm_dd` virtuals fill the date inputs in the forms, because `<input type="date">` only accepts dates in the `YYYY-MM-DD` format.
 
 ## Project structure
 

@@ -1,5 +1,6 @@
 import Author from "../models/author.js";
 import Book from "../models/book.js";
+import { body, validationResult } from "express-validator";
 
 export const authorList = async (req, res, next) => {
   const allAuthors = await Author.find().sort({ family_name: 1 }).exec();
@@ -28,26 +29,158 @@ export const authorDetail = async (req, res, next) => {
   });
 };
 
-export const authorCreateGet = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Author create GET");
+export const authorCreateGet = (req, res, next) => {
+  res.render("author_form", { title: "Create Author" });
 };
 
-export const authorCreatePost = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Author create POST");
-};
+export const authorCreatePost = [
+  body("first_name")
+    .trim()
+    .isLength({ min: 1 })
+    .escape()
+    .withMessage("First name must be specified.")
+    .isAlphanumeric()
+    .withMessage("First name has non-alphanumeric characters."),
+  body("family_name")
+    .trim()
+    .isLength({ min: 1 })
+    .escape()
+    .withMessage("Family name must be specified.")
+    .isAlphanumeric()
+    .withMessage("Family name has non-alphanumeric characters."),
+  body("date_of_birth", "Invalid date of birth")
+    .optional({ values: "falsy" })
+    .isISO8601()
+    .toDate(),
+  body("date_of_death", "Invalid date of death")
+    .optional({ values: "falsy" })
+    .isISO8601()
+    .toDate(),
+
+  async (req, res, next) => {
+    const errors = validationResult(req);
+
+    const author = new Author({
+      first_name: req.body.first_name,
+      family_name: req.body.family_name,
+      date_of_birth: req.body.date_of_birth,
+      date_of_death: req.body.date_of_death,
+    });
+
+    if (!errors.isEmpty()) {
+      res.render("author_form", {
+        title: "Create Author",
+        author,
+        errors: errors.array(),
+      });
+      return;
+    }
+
+    await author.save();
+    res.redirect(author.url);
+  },
+];
 
 export const authorDeleteGet = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Author delete GET");
-};
+  const [author, allBooksByAuthor] = await Promise.all([
+    Author.findById(req.params.id).exec(),
+    Book.find({ author: req.params.id }, "title summary").exec(),
+  ]);
+
+  if (author === null) {
+    res.redirect("/catalog/authors");
+    return;
+  }
+
+  res.render("author_delete", {
+    title: "Delete Author",
+    author,
+    author_books: allBooksByAuthor,
+  });
+};;
 
 export const authorDeletePost = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Author delete POST");
-};
+  const [author, allBooksByAuthor] = await Promise.all([
+    Author.findById(req.params.id).exec(),
+    Book.find({ author: req.params.id }, "title summary").exec(),
+  ]);
+
+  if (allBooksByAuthor.length > 0) {
+    res.render("author_delete", {
+      title: "Delete Author",
+      author,
+      author_books: allBooksByAuthor,
+    });
+    return;
+  }
+  await Author.findByIdAndDelete(req.params.id);
+  res.redirect("/catalog/authors");
+};;
 
 export const authorUpdateGet = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Author update GET");
+  const author = await Author.findById(req.params.id).exec();
+
+  if (author === null) {
+    const err = new Error("Author not found");
+    err.status = 404;
+    return next(err);
+  }
+
+  res.render("author_form", { title: "Update Author", author });
 };
 
-export const authorUpdatePost = async (req, res, next) => {
-  res.send("NOT IMPLEMENTED: Author update POST");
-};
+export const authorUpdatePost = [
+  body("first_name")
+    .trim()
+    .isLength({ min: 1 })
+    .escape()
+    .withMessage("First name must be specified.")
+    .isAlphanumeric()
+    .withMessage("First name has non-alphanumeric characters."),
+  body("family_name")
+    .trim()
+    .isLength({ min: 1 })
+    .escape()
+    .withMessage("Family name must be specified.")
+    .isAlphanumeric()
+    .withMessage("Family name has non-alphanumeric characters."),
+  body("date_of_birth", "Invalid date of birth")
+    .optional({ values: "falsy" })
+    .isISO8601()
+    .toDate(),
+  body("date_of_death", "Invalid date of death")
+    .optional({ values: "falsy" })
+    .isISO8601()
+    .toDate(),
+
+  async (req, res, next) => {
+    const errors = validationResult(req);
+
+    const author = await Author.findById(req.params.id).exec();
+
+    if (author === null) {
+      const err = new Error("Author not found");
+      err.status = 404;
+      return next(err);
+    }
+
+    author.set({
+      first_name: req.body.first_name,
+      family_name: req.body.family_name,
+      date_of_birth: req.body.date_of_birth || undefined,
+      date_of_death: req.body.date_of_death || undefined,
+    });
+
+    if (!errors.isEmpty()) {
+      res.render("author_form", {
+        title: "Update Author",
+        author,
+        errors: errors.array(),
+      });
+      return;
+    }
+
+    await author.save();
+    res.redirect(author.url);
+  },
+];
