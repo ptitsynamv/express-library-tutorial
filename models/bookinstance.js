@@ -18,4 +18,15 @@ BookInstanceSchema.virtual("url").get(function () {
   return `/catalog/bookinstance/${this._id}`;
 });
 
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+BookInstanceSchema.virtual("due_back_formatted").get(function () {
+  return dateFormatter.format(this.due_back);
+});
+
 export default mongoose.model("BookInstance", BookInstanceSchema);

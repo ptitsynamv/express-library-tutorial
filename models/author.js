@@ -22,4 +22,26 @@ AuthorSchema.virtual("url").get(function () {
   return `/catalog/author/${this._id}`;
 });
 
+const dateFormatter = new Intl.DateTimeFormat("en-US", {
+  year: "numeric",
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
+});
+
+AuthorSchema.virtual("date_of_birth_formatted").get(function () {
+  return this.date_of_birth ? dateFormatter.format(this.date_of_birth) : "";
+});
+
+AuthorSchema.virtual("date_of_death_formatted").get(function () {
+  return this.date_of_death ? dateFormatter.format(this.date_of_death) : "";
+});
+
+AuthorSchema.virtual("lifespan").get(function () {
+  if (!this.date_of_birth && !this.date_of_death) {
+    return "";
+  }
+  return `${this.date_of_birth_formatted} - ${this.date_of_death_formatted}`;
+});
+
 export default mongoose.model("Author", AuthorSchema);

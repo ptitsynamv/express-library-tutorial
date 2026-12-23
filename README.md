@@ -8,6 +8,7 @@ LocalLibrary is a library catalog web app built with Node.js, Express, MongoDB (
 - [Express](https://expressjs.com/) 5
 - [MongoDB Atlas](https://www.mongodb.com/atlas) + [Mongoose](https://mongoosejs.com/) 9
 - [Pug](https://pugjs.org/) templates
+- [Bootstrap](https://getbootstrap.com/) 5 (from a CDN) for styling
 - [morgan](https://github.com/expressjs/morgan) for request logging
 - [debug](https://github.com/debug-js/debug) for debug output
 
@@ -69,21 +70,30 @@ The scripts read these variables from a `.env` file, if it exists. Never commit 
 | URL            | Description                 |
 | -------------- | --------------------------- |
 | `/`            | Redirects to `/catalog`     |
-| `/catalog`     | Catalog home page           |
+| `/catalog`     | Home page with record counts (books, copies, available copies, authors, genres) |
 | `/users`       | Users placeholder           |
 | `/users/cool/` | Shows "You're so cool"      |
 
 ### Catalog routes
 
-The same routes exist for each model: `book`, `author`, `genre` and `bookinstance`. The controllers return placeholder text ("NOT IMPLEMENTED") for now.
+The same routes exist for each model: `book`, `author`, `genre` and `bookinstance`.
 
-| Method     | URL                              | Description          |
-| ---------- | -------------------------------- | -------------------- |
-| GET        | `/catalog/<model>s`              | List of all items    |
-| GET        | `/catalog/<model>/:id`           | Item detail page     |
-| GET / POST | `/catalog/<model>/create`        | Create form / submit |
-| GET / POST | `/catalog/<model>/:id/update`    | Update form / submit |
-| GET / POST | `/catalog/<model>/:id/delete`    | Delete form / submit |
+| Method     | URL                              | Description          | Status          |
+| ---------- | -------------------------------- | -------------------- | --------------- |
+| GET        | `/catalog/<model>s`              | List of all items    | ✅ Done          |
+| GET        | `/catalog/<model>/:id`           | Item detail page     | ✅ Done          |
+| GET / POST | `/catalog/<model>/create`        | Create form / submit | Not implemented |
+| GET / POST | `/catalog/<model>/:id/update`    | Update form / submit | Not implemented |
+| GET / POST | `/catalog/<model>/:id/delete`    | Delete form / submit | Not implemented |
+
+The detail pages show related data:
+
+- **Book:** author, genres, summary, ISBN and all copies with their status.
+- **Author:** dates of birth and death, and all books by the author.
+- **Genre:** all books in the genre.
+- **Book copy:** book, imprint, status and the due-back date.
+
+A detail page for an id that doesn't exist returns a 404 error.
 
 For example: `/catalog/books`, `/catalog/book/:id`, `/catalog/genre/create`.
 
@@ -97,6 +107,16 @@ The `create` routes must come before the `/:id` routes in [routes/catalog.js](ro
 | `Book`         | `title`, `author`, `summary`, `isbn`, `genre`                 | `/catalog/book/:id`         |
 | `BookInstance` | `book`, `imprint`, `status`, `due_back`                       | `/catalog/bookinstance/:id` |
 | `Genre`        | `name` (3–100 characters)                                     | `/catalog/genre/:id`        |
+
+Virtual properties are computed from the stored fields and are not saved in the database:
+
+| Model          | Virtual                                                | Example                     |
+| -------------- | ------------------------------------------------------ | --------------------------- |
+| all models     | `url`                                                  | `/catalog/book/<id>`        |
+| `Author`       | `name`                                                 | `Asimov, Isaac`             |
+| `Author`       | `date_of_birth_formatted`, `date_of_death_formatted`   | `Jan 2, 1920` (or `""`)     |
+| `Author`       | `lifespan`                                             | `Jan 2, 1920 - Apr 6, 1992` |
+| `BookInstance` | `due_back_formatted`                                   | `Jan 15, 2027`              |
 
 ## Project structure
 
