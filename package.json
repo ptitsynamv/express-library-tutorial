@@ -23,9 +23,12 @@
   },
   "homepage": "https://github.com/ptitsynamv/express-library-tutorial#readme",
   "dependencies": {
+    "compression": "^1.8.2",
     "debug": "^4.4.3",
     "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
     "express-validator": "^7.3.2",
+    "helmet": "^9.0.0",
     "http-errors": "^2.0.1",
     "mongoose": "^9.13.6",
     "morgan": "^1.12.1",

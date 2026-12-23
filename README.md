@@ -12,6 +12,7 @@ LocalLibrary is a library catalog web app built with Node.js, Express, MongoDB (
 - [express-validator](https://express-validator.github.io/) for form validation and sanitization
 - [morgan](https://github.com/expressjs/morgan) for request logging
 - [debug](https://github.com/debug-js/debug) for debug output
+- [helmet](https://helmetjs.github.io/), [compression](https://github.com/expressjs/compression) and [express-rate-limit](https://github.com/express-rate-limit/express-rate-limit) for production security and performance
 
 ## Getting started
 
@@ -51,11 +52,27 @@ node populatedb.js "<your MongoDB connection string>"
 | `npm start`        | Start the server                                  |
 | `npm run devstart` | Start the server and restart it when files change |
 
-To see debug messages, set the `DEBUG` variable:
+To see debug messages, set the `DEBUG` variable to one or more of these names:
+
+| Name                              | Messages                                   |
+| --------------------------------- | ------------------------------------------ |
+| `express-locallibrary-tutorial:*` | Server start (port)                        |
+| `catalog`                         | Invalid ids in catalog URLs                |
+| `author`                          | Author not found on the update page        |
+
+Git Bash:
 
 ```bash
-DEBUG=express-locallibrary-tutorial:* npm run devstart
+DEBUG=author,catalog npm run devstart
 ```
+
+PowerShell:
+
+```powershell
+$env:DEBUG="author,catalog"; npm run devstart
+```
+
+You can also add `DEBUG=author,catalog` to `.env`.
 
 ## Environment variables
 
@@ -65,6 +82,8 @@ The scripts read these variables from a `.env` file, if it exists. Never commit 
 | ------------- | ------- | ------------------------------------ |
 | `MONGODB_URI` | —       | MongoDB connection string (required) |
 | `PORT`        | `3001`  | The port the server listens on       |
+| `NODE_ENV`    | `development` | Set to `production` on the hosting. In production, error pages hide the stack trace, and Express caches view templates. |
+| `DEBUG`       | —       | Names of debug messages to show (see [Scripts](#scripts)) |
 
 ## Routes
 
@@ -94,7 +113,7 @@ The detail pages show related data and have links to update and delete the recor
 - **Genre:** all books in the genre.
 - **Book copy:** book, imprint, status and the due-back date.
 
-A detail or update page for an id that doesn't exist returns a 404 error.
+A URL with an id that doesn't exist returns a 404 error. This includes ids that are not valid MongoDB ids (for example, `/catalog/author/notexist`): [routes/catalog.js](routes/catalog.js) checks every `:id` before the controller runs.
 
 ### Forms
 
@@ -116,6 +135,16 @@ A record can't be deleted while other records refer to it. In this case, the del
 For example: `/catalog/books`, `/catalog/book/:id`, `/catalog/genre/create`.
 
 The `create` routes must come before the `/:id` routes in [routes/catalog.js](routes/catalog.js). Otherwise, Express treats `create` as an id.
+
+## Security and performance
+
+[app.js](app.js) adds this middleware for production:
+
+| Middleware           | What it does                                                                                   |
+| -------------------- | ---------------------------------------------------------------------------------------------- |
+| `helmet`             | Sets a Content Security Policy. Scripts can load only from this site and `cdn.jsdelivr.net` (Bootstrap). |
+| `express-rate-limit` | Allows at most 20 requests per minute from one IP address.                                     |
+| `compression`        | Compresses (gzip) the responses.                                                               |
 
 ## Data models
 

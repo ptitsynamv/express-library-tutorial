@@ -1,6 +1,9 @@
 import Author from "../models/author.js";
 import Book from "../models/book.js";
 import { body, validationResult } from "express-validator";
+import createDebug from "debug";
+
+const debug = createDebug("author");
 
 export const authorList = async (req, res, next) => {
   const allAuthors = await Author.find().sort({ family_name: 1 }).exec();
@@ -121,6 +124,7 @@ export const authorUpdateGet = async (req, res, next) => {
   const author = await Author.findById(req.params.id).exec();
 
   if (author === null) {
+    debug(`id not found on update: ${req.params.id}`);
     const err = new Error("Author not found");
     err.status = 404;
     return next(err);

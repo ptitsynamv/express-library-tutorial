@@ -2,6 +2,9 @@ import path from "node:path";
 import createError from "http-errors";
 import express from "express";
 import logger from "morgan";
+import compression from "compression";
+import helmet from "helmet";
+import { rateLimit } from "express-rate-limit";
 
 import indexRouter from "./routes/index.js";
 import usersRouter from "./routes/users.js";
@@ -9,6 +12,21 @@ import catalogRouter from "./routes/catalog.js";
 
 const app = express();
 
+app.use(
+  helmet.contentSecurityPolicy({
+    directives: {
+      "script-src": ["'self'", "cdn.jsdelivr.net"],
+    },
+  }),
+);
+
+const limiter = rateLimit({
+  windowMs: 1 * 60 * 1000,
+  max: 20,
+});
+app.use(limiter);
+
+app.use(compression());
 app.set("views", path.join(import.meta.dirname, "views"));
 app.set("view engine", "pug");
 

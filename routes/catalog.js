@@ -1,11 +1,24 @@
 import { Router } from "express";
+import mongoose from "mongoose";
+import createError from "http-errors";
+import createDebug from "debug";
 
 import * as bookController from "../controllers/bookController.js";
 import * as authorController from "../controllers/authorController.js";
 import * as genreController from "../controllers/genreController.js";
 import * as bookInstanceController from "../controllers/bookinstanceController.js";
 
+const debug = createDebug("catalog");
+
 const router = Router();
+
+router.param("id", (req, res, next, id) => {
+  if (!mongoose.isValidObjectId(id)) {
+    debug(`invalid id: ${id} (${req.method} ${req.originalUrl})`);
+    return next(createError(404, "Not found"));
+  }
+  next();
+});
 
 router.get("/", bookController.index);
 
