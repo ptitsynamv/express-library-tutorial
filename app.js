@@ -5,6 +5,7 @@ import logger from "morgan";
 
 import indexRouter from "./routes/index.js";
 import usersRouter from "./routes/users.js";
+import catalogRouter from "./routes/catalog.js";
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use(express.static(path.join(import.meta.dirname, "public")));
 
 app.use("/", indexRouter);
 app.use("/users", usersRouter);
+app.use("/catalog", catalogRouter);
 
 app.use((req, res, next) => {
   next(createError(404));

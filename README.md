@@ -66,11 +66,28 @@ The scripts read these variables from a `.env` file, if it exists. Never commit 
 
 ## Routes
 
-| URL            | Description            |
-| -------------- | ---------------------- |
-| `/`            | Home page              |
-| `/users`       | Users placeholder      |
-| `/users/cool/` | Shows "You're so cool" |
+| URL            | Description                 |
+| -------------- | --------------------------- |
+| `/`            | Redirects to `/catalog`     |
+| `/catalog`     | Catalog home page           |
+| `/users`       | Users placeholder           |
+| `/users/cool/` | Shows "You're so cool"      |
+
+### Catalog routes
+
+The same routes exist for each model: `book`, `author`, `genre` and `bookinstance`. The controllers return placeholder text ("NOT IMPLEMENTED") for now.
+
+| Method     | URL                              | Description          |
+| ---------- | -------------------------------- | -------------------- |
+| GET        | `/catalog/<model>s`              | List of all items    |
+| GET        | `/catalog/<model>/:id`           | Item detail page     |
+| GET / POST | `/catalog/<model>/create`        | Create form / submit |
+| GET / POST | `/catalog/<model>/:id/update`    | Update form / submit |
+| GET / POST | `/catalog/<model>/:id/delete`    | Delete form / submit |
+
+For example: `/catalog/books`, `/catalog/book/:id`, `/catalog/genre/create`.
+
+The `create` routes must come before the `/:id` routes in [routes/catalog.js](routes/catalog.js). Otherwise, Express treats `create` as an id.
 
 ## Data models
 
@@ -88,7 +105,8 @@ The scripts read these variables from a `.env` file, if it exists. Never commit 
 ├── server.js         # Connects to MongoDB and starts the HTTP server
 ├── populatedb.js     # Adds test data to the database
 ├── models/           # Mongoose models
-├── routes/           # Route handlers
+├── controllers/      # Route handler functions for each model
+├── routes/           # URL routes (index, users, catalog)
 ├── views/            # Pug templates
 └── public/           # Static files (CSS)
 ```
